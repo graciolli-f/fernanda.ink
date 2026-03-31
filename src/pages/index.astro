@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = (await getCollection('posts'))
+  .filter((post) => post.data.published)
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+---
+
+<Base>
+  <ul class="posts">
+    {posts.map((post) => (
+      <li>
+        <span class="post-date">{new Date(post.data.date + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+        <h2 class="post-title"><a href={`/posts/${post.id}`}>{post.data.title}</a></h2>
+        {post.data.tags && (
+          <div class="tags">
+            {post.data.tags.map((tag: string) => (
+              <span class="tag">{tag}</span>
+            ))}
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+</Base>
